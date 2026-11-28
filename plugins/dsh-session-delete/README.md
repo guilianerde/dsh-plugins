@@ -4,19 +4,39 @@
 
 ## 安装
 
-要求 DSH Desktop `0.2.2-rc.1` 或更高版本。
+要求 DSH Desktop `>=0.2.2-rc.1 <0.2.3-alpha.1`。插件调用 `ctx.connection.requestRejection`，该 API 在 `0.2.3-alpha.1` 起已被移除，装到 0.2.3 及以上会在加载时报 `ctx.connection.requestRejection is not a function`。
 
-从 npm 安装：
+本包尚未发布到 npm，`dsh plugin add dsh-permanent-session-delete` 会因 registry 中不存在该包而失败。请注意 npm 上另有同名的 `dsh-session-delete@0.1.0`，它与本插件不是同一个包。请从 GitHub 安装，或链接本地目录。
 
-```bash
-dsh plugin --profile desktop add dsh-permanent-session-delete
+在 DSH Desktop 界面中安装（推荐）：打开「插件」页 →「添加插件」，填入
+
+```text
+github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-delete
 ```
 
-从 GitHub 安装：
+命令行安装（macOS / Linux）：
 
 ```bash
 dsh plugin --profile desktop add \
   'github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-delete'
+```
+
+Windows 上 `dsh` 是 `.cmd` 包装，`&` 会被 cmd.exe 截断，单引号无效，必须使用双引号：
+
+```bat
+dsh plugin --profile desktop add "github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-delete"
+```
+
+PowerShell 把双引号原样传给 cmd.exe：
+
+```powershell
+dsh plugin --profile desktop add '"github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-delete"'
+```
+
+本地开发可直接链接，无需网络：
+
+```bash
+dsh plugin --profile desktop add link:/path/to/dsh-plugins/plugins/dsh-session-delete
 ```
 
 安装后重启 DSH Desktop。

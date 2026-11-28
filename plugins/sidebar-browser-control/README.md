@@ -72,7 +72,7 @@ DSH 右侧边栏里的真实网页
 
 ## 安装
 
-要求：DSH Desktop **0.2.2-rc.1**（已在 macOS 实测）。web 模式不支持。
+要求：DSH Desktop `>=0.2.2-rc.1 <0.2.3-alpha.1`（已在 macOS `0.2.2-rc.1` 实测）。插件调用 `ctx.connection.requestRejection`，该 API 在 `0.2.3-alpha.1` 起已被移除。web 模式不支持。
 
 ```bash
 cd /path/to/dsh-plugins/plugins/sidebar-browser-control
@@ -81,6 +81,12 @@ npm run build:client
 
 # 链接进 desktop profile
 dsh plugin --profile desktop add link:/path/to/dsh-plugins/plugins/sidebar-browser-control
+```
+
+Windows 上使用盘符路径即可（`link:` 地址不含 `&`，无需转义；路径含空格时再加双引号）：
+
+```bat
+dsh plugin --profile desktop add link:D:/path/to/dsh-plugins/plugins/sidebar-browser-control
 ```
 
 `dsh plugin add` 会同时写入依赖和 `dsh.profile.bundles`。安装后确认：
@@ -129,6 +135,7 @@ curl http://127.0.0.1:<web-port>/dsh-sidebar-browser/ping   # pong
 ## 已知限制
 
 - 仅桌面端；web 模式的 iframe 不可控。
+- 依赖 `ctx.connection.requestRejection`，DSH `0.2.3-alpha.1` 起该 API 被移除，插件需先迁移到 `admit` 与 `webServer.register({ auth })`。
 - 依赖 DSH 内置侧栏的 DOM 契约（`data-sidebar-right-session`、`data-sidebar-browser-frame="webview"`、`data-sidebar-right-tab`、`sidebarRight` service）。DSH 升级后若这些契约变化，需要同步适配。
 - 后台会话的首次 `open` 要求它的侧栏视图已存在（即之前在该会话开过 browser tab）。这是 DSH 侧栏按主视图挂载/回收视图的结果，插件不会用可见会话顶替。
 - 重启 DSH 后 browser tab 可能显示“恢复页面”，此时 `open` 会替换这个占位标签并加载目标 URL。
