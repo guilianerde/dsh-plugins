@@ -72,7 +72,7 @@ DSH 右侧边栏里的真实网页
 
 ## 安装
 
-要求：DSH Desktop **0.2.2-rc.1**（已在 macOS 实测）。web 模式不支持。
+要求：DSH Desktop `>=0.2.3-alpha.1`。插件用 WebServer 的 `auth` 声明路由准入；`0.2.2-rc.1` 到 `0.2.2-rc.5` 使用已被移除的 `connection.requestRejection`，请改用 [`legacy/0.2.2-rc`](https://github.com/guilianerde/dsh-plugins/tree/legacy/0.2.2-rc) 分支。web 模式不支持。
 
 ```bash
 cd /path/to/dsh-plugins/plugins/sidebar-browser-control
@@ -81,6 +81,12 @@ npm run build:client
 
 # 链接进 desktop profile
 dsh plugin --profile desktop add link:/path/to/dsh-plugins/plugins/sidebar-browser-control
+```
+
+Windows 上使用盘符路径即可（`link:` 地址不含 `&`，无需转义；路径含空格时再加双引号）：
+
+```bat
+dsh plugin --profile desktop add link:D:/path/to/dsh-plugins/plugins/sidebar-browser-control
 ```
 
 `dsh plugin add` 会同时写入依赖和 `dsh.profile.bundles`。安装后确认：

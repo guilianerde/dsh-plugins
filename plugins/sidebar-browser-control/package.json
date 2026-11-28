@@ -25,6 +25,9 @@
     "README.md",
     "cordis.patch.yml"
   ],
+  "engines": {
+    "dsh": ">=0.2.3-alpha.1"
+  },
   "license": "MIT",
   "scripts": {
     "build:client": "node scripts/build-client.mjs",

@@ -4,19 +4,39 @@
 
 ## 安装
 
-要求 DSH Desktop `0.2.2-rc.1` 或更高版本。
+要求 DSH Desktop `>=0.2.3-alpha.1`。插件用 WebServer 的 `auth: 'required'` 声明路由准入，并消费其传入的 Peer；DSH `0.2.2-rc.1` 到 `0.2.2-rc.5` 使用已被移除的 `connection.requestRejection`，请改用 [`legacy/0.2.2-rc`](https://github.com/guilianerde/dsh-plugins/tree/legacy/0.2.2-rc) 分支。
 
-从 npm 安装：
+本包尚未发布到 npm，`dsh plugin add dsh-session-edit` 会因 registry 中不存在该包而失败。请从 GitHub 安装，或链接本地目录。
 
-```bash
-dsh plugin --profile desktop add dsh-session-edit
+在 DSH Desktop 界面中安装（推荐）：打开「插件」页 →「添加插件」，填入
+
+```text
+github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-edit
 ```
 
-从 GitHub 安装：
+命令行安装（macOS / Linux）：
 
 ```bash
 dsh plugin --profile desktop add \
   'github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-edit'
+```
+
+Windows 上 `dsh` 是 `.cmd` 包装，`&` 会被 cmd.exe 截断，单引号无效，必须使用双引号：
+
+```bat
+dsh plugin --profile desktop add "github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-edit"
+```
+
+PowerShell 把双引号原样传给 cmd.exe：
+
+```powershell
+dsh plugin --profile desktop add '"github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-edit"'
+```
+
+本地开发可直接链接，无需网络：
+
+```bash
+dsh plugin --profile desktop add link:/path/to/dsh-plugins/plugins/dsh-session-edit
 ```
 
 安装后重启 DSH Desktop。

@@ -5,6 +5,8 @@ import { once } from 'node:events'
 import { apply } from '../lib/index.js'
 
 // Minimal fake host context: enough to mount the plugin and capture tools/routes.
+/** The admitted Peer WebServer would pass after enforcing the route's `auth`. */
+const ROUTE_PEER = { principal: 'test' }
 const tools = new Map()
 const routes = []
 const disposers = []
@@ -18,7 +20,6 @@ const ctx = {
       }
     },
   },
-  connection: { requestRejection: () => undefined },
   tools: {
     register(definition) {
       tools.set(definition.name, definition)
@@ -46,7 +47,8 @@ const server = http.createServer(async (req, res) => {
     res.end()
     return
   }
-  await route.handler(req, res)
+  // WebServer admits before dispatch and passes the Peer; the fake supplies one.
+  await route.handler(req, res, ROUTE_PEER)
 })
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')

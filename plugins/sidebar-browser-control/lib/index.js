@@ -15,7 +15,7 @@ import { join } from 'node:path'
 export const name = 'dsh-sidebar-browser-control'
 
 /** Services required before mounting. */
-export const inject = ['connection', 'webServer', 'tools']
+export const inject = ['webServer', 'tools']
 
 const CHANNEL = '/dsh-sidebar-browser'
 const PROTOCOL = 1
@@ -237,10 +237,13 @@ export function apply(ctx, config = {}) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: CHANNEL,
-    handler: async (req, res) => {
-      const rejection = ctx.connection.requestRejection(req)
-      if (rejection !== undefined) {
-        res.writeHead(rejection)
+    auth: 'required',
+    handler: async (req, res, peer) => {
+      // WebServer admits the request before dispatch; a missing Peer means the
+      // route policy and Connection's Provider registry disagreed, not that the
+      // caller may proceed unauthenticated.
+      if (peer === undefined) {
+        res.writeHead(401, { 'cache-control': 'no-store' })
         res.end()
         return
       }
@@ -282,7 +285,10 @@ export function apply(ctx, config = {}) {
       }
     },
   }), 'dsh-sidebar-browser-control: bridge route')
-  ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/dsh-sidebar-browser/ping', handler: (req, res) => { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('pong') } }), 'dsh-sidebar-browser-control: ping route')
+  // The ping answers a health probe and carries no session data, so it stays
+  // reachable without credentials; WebServer still applies Connection's
+  // source policy to anonymous routes.
+  ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/dsh-sidebar-browser/ping', auth: 'anonymous', handler: (req, res) => { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('pong') } }), 'dsh-sidebar-browser-control: ping route')
 
 
   /** Dispatch one operation to the renderer and await its response. */

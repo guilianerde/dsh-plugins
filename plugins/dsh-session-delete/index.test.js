@@ -7,6 +7,9 @@ import test from 'node:test';
 
 import { apply, inject, name } from './index.js';
 
+/** The admitted Peer WebServer would pass after enforcing the route's `auth`. */
+const PEER = { principal: 'test' };
+
 async function createRoot(t) {
   const root = await fs.mkdtemp(path.join(tmpdir(), 'dsh-session-delete-'));
   t.after(async () => {
@@ -64,7 +67,6 @@ function createContext({
   session,
   withAgent = false,
   flush,
-  rejection,
   cacheDelete,
 } = {}) {
   const routes = new Map();
@@ -99,11 +101,6 @@ function createContext({
     : undefined;
 
   const ctx = {
-    connection: {
-      requestRejection() {
-        return rejection;
-      },
-    },
     sessionPersistence: {
       async stat(id) {
         calls.stat.push(id);
@@ -185,11 +182,15 @@ function createContext({
   async function request(method, url, body) {
     const route = routes.get('/session-delete');
     assert.ok(route, 'the Host half must register its channel');
+    return requestWith(route, method, url, body, PEER);
+  }
+
+  async function requestWith(route, method, url, body, peer) {
     const req = Readable.from(body === undefined ? [] : [Buffer.from(body)]);
     req.method = method;
     req.url = url;
     const res = response();
-    await route.handler(req, res);
+    await route.handler(req, res, peer);
     return res;
   }
 
@@ -205,6 +206,7 @@ function createContext({
     calls,
     routes,
     request,
+    requestWith,
     post,
     disposeAll() {
       for (const dispose of disposers.splice(0).reverse()) dispose();
@@ -215,7 +217,6 @@ function createContext({
 test('exports only the permanent-delete Host capability', () => {
   assert.equal(name, 'dsh-permanent-session-delete');
   assert.deepEqual(inject, [
-    'connection',
     'sessionPersistence',
     'storageDomain',
     'webServer',
@@ -502,14 +503,18 @@ test('does not emit removal when filesystem deletion fails', async (t) => {
   assert.deepEqual(fake.calls.emit, []);
 });
 
-test('rejects unauthenticated requests before inspecting storage', async () => {
-  const fake = createContext({ rejection: 401 });
+test('declares required auth and rejects a request that arrives without a Peer', async () => {
+  const fake = createContext({});
   apply(fake.ctx);
 
-  const res = await fake.request(
+  const route = fake.routes.get('/session-delete');
+  assert.equal(route.auth, 'required');
+  const res = await fake.requestWith(
+    route,
     'POST',
     '/session-delete/deleteSession',
     JSON.stringify({ sessionId: 'session-test' }),
+    undefined,
   );
 
   assert.equal(res.status, 401);

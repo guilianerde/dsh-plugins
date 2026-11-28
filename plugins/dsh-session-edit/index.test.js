@@ -6,6 +6,8 @@ import { apply } from './index.js';
 import { currentSurface } from './surface-edit.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/two-turns.json', import.meta.url)));
+/** The admitted Peer WebServer would pass after enforcing the route's `auth`. */
+const PEER = { principal: 'test' };
 function setup() {
   const events = structuredClone(fixture);
   const hooks = new Map(); let route; let queued;
@@ -17,7 +19,6 @@ function setup() {
   const ctx = {
     on(name, listener) { hooks.set(name, listener); },
     effect(factory) { factory(); },
-    connection: { requestRejection: () => undefined },
     webServer: { register(value) { route = value; return () => {}; } },
     sessionQuery: { async readSession() { return { events: structuredClone(events) }; } },
     sessionController: { async resolveAgent() { return { agent }; } },
@@ -26,9 +27,10 @@ function setup() {
   async function post(endpoint, payload) {
     const req = Readable.from([Buffer.from(JSON.stringify(payload))]); req.method = 'POST'; req.url = `/session-edit/${endpoint}`;
     let body; const res = { writeHead() {}, end(value) { body = value; } };
-    await route.handler(req, res); return JSON.parse(body);
+    // WebServer admits before dispatch and passes the Peer; the fake supplies one.
+    await route.handler(req, res, PEER); return JSON.parse(body);
   }
-  return { events, hooks, agent, post, get queued() { return queued; } };
+  return { events, hooks, agent, post, get route() { return route; }, get queued() { return queued; } };
 }
 
 test('queues an edit on the same session and replaces the old context during the next step', async () => {
@@ -46,6 +48,17 @@ test('queues an edit on the same session and replaces the old context during the
   const view = await t.post('listMessages', { sessionId: 'test' });
   assert.deepEqual(view.value.hiddenTurns, [2]);
   assert.equal(view.value.messages.at(-1).text, 'replacement');
+});
+
+test('declares required auth and refuses a request that arrives without a Peer', async () => {
+  const t = setup();
+  assert.equal(t.route.auth, 'required');
+  const req = Readable.from([Buffer.from('{}')]);
+  req.method = 'POST';
+  req.url = '/session-edit/listMessages';
+  const res = { status: 0, writeHead(status) { this.status = status }, end() {} };
+  await t.route.handler(req, res, undefined);
+  assert.equal(res.status, 401);
 });
 
 test('refuses running agents and messages with attachments', async () => {

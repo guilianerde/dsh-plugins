@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { currentSurface, editRange } from './surface-edit.js';
 
 export const name = 'dsh-session-edit';
-export const inject = ['connection', 'sessionController', 'sessionQuery', 'webServer'];
+export const inject = ['sessionController', 'sessionQuery', 'webServer'];
 const CHANNEL = '/session-edit';
 const MARKER = 'dsh-session-edit';
 const failure = (code, message) => ({ ok: false, error: { code, message } });
@@ -117,10 +117,12 @@ export function apply(ctx) {
   }
 
   ctx.effect(() => ctx.webServer.register({
-    kind: 'prefix', path: CHANNEL,
-    handler: async (req, res) => {
-      const rejection = ctx.connection.requestRejection(req);
-      if (rejection !== undefined) { res.writeHead(rejection); res.end(); return; }
+    kind: 'prefix', path: CHANNEL, auth: 'required',
+    handler: async (req, res, peer) => {
+      // WebServer admits the request before dispatch; a missing Peer means the
+      // route policy and Connection's Provider registry disagreed, not that the
+      // caller may proceed unauthenticated.
+      if (peer === undefined) { res.writeHead(401, { 'cache-control': 'no-store' }); res.end(); return; }
       if (req.method !== 'POST') { res.writeHead(405); res.end(); return; }
       const endpoint = new URL(req.url ?? '/', 'http://localhost').pathname.slice(CHANNEL.length + 1);
       if (!/^[A-Za-z]+$/.test(endpoint)) { res.writeHead(404); res.end(); return; }

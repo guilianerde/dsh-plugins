@@ -12,7 +12,6 @@ import path from 'node:path';
 export const name = 'dsh-permanent-session-delete';
 
 export const inject = [
-  'connection',
   'sessionPersistence',
   'storageDomain',
   'webServer',
@@ -303,10 +302,13 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: CHANNEL,
-    handler: async (req, res) => {
-      const rejection = ctx.connection.requestRejection(req);
-      if (rejection !== undefined) {
-        res.writeHead(rejection);
+    auth: 'required',
+    handler: async (req, res, peer) => {
+      // WebServer admits the request before dispatch; a missing Peer means the
+      // route policy and Connection's Provider registry disagreed, not that the
+      // caller may proceed unauthenticated.
+      if (peer === undefined) {
+        res.writeHead(401, { 'cache-control': 'no-store' });
         res.end();
         return;
       }
