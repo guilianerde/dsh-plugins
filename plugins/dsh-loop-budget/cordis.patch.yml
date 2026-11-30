@@ -1,0 +1,11 @@
+# Advisory per-turn warnings. These only inject a model-visible reminder; they
+# never refuse a call or end a turn, because a long-range agent stops on its own
+# decision or on the user's cancellation, not on a step ceiling.
+- insert:
+    - id: loop-budget
+      name: 'dsh-loop-budget'
+      config:
+        warnStepLimit: 40
+        warnToolCallLimit: 60
+        warnToolFailureLimit: 6
+        maxWarningsPerTurn: 3

@@ -6,6 +6,7 @@ DeepSeek Harness (DSH) 插件合集。仓库根目录下每个 `plugins/<名字>
 
 | 插件 | 说明 |
 |---|---|
+| [dsh-loop-budget](plugins/dsh-loop-budget/) | 长任务收敛提醒：一轮的步数、工具调用或同一工具的连续失败越过阈值时注入一条模型可见提醒；从不拒绝调用或结束一轮 |
 | [sidebar-browser-control](plugins/sidebar-browser-control/) | 让 Agent 操作 DSH 桌面端内置的侧边栏浏览器；工具严格作用于发起调用的会话，web 模式明确不可用 |
 | [dsh-session-edit](plugins/dsh-session-edit/) | 编辑历史用户消息，并从编辑后的内容继续会话 |
 | [dsh-permanent-session-delete](plugins/dsh-session-delete/) | 从会话菜单中永久删除本地会话及消息记录 |
@@ -21,6 +22,7 @@ DeepSeek Harness (DSH) 插件合集。仓库根目录下每个 `plugins/<名字>
 打开「插件」页 →「添加插件」，在“包名或地址”中填入下面之一：
 
 ```text
+github:guilianerde/dsh-plugins#main&path:/plugins/dsh-loop-budget
 github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-edit
 github:guilianerde/dsh-plugins#main&path:/plugins/dsh-session-delete
 ```

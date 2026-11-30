@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Loop budget warnings",
+    "description": "Inject one model-visible reminder when a turn's steps, tool calls, or consecutive tool failures cross a threshold. Never refuses a call or ends a turn."
+  }
+}

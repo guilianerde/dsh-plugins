@@ -1,0 +1,57 @@
+{
+  "name": "dsh-loop-budget",
+  "version": "0.1.0",
+  "description": "Advisory per-turn loop warnings for DeepSeek Harness: one model-visible reminder when a turn's steps, tool calls, or consecutive tool failures cross a threshold.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guilianerde/dsh-plugins.git",
+    "directory": "plugins/dsh-loop-budget"
+  },
+  "homepage": "https://github.com/guilianerde/dsh-plugins/tree/main/plugins/dsh-loop-budget#readme",
+  "bugs": {
+    "url": "https://github.com/guilianerde/dsh-plugins/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "agent-loop",
+    "guard",
+    "loop-budget",
+    "token-budget"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./budget": "./budget.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "budget.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.3-alpha.1"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
